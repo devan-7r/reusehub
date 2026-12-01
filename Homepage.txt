@@ -1,0 +1,225 @@
+I want to build a professional, modern, fully responsive AI-powered sustainability website named **ReUseHub AI**.
+
+The tagline is: "Don't Throw It. Transform It."
+
+IMPORTANT DESIGN REQUIREMENTS:
+- Use only a beautiful green and white colour palette.
+- Use a premium, modern startup-style UI.
+- Use soft green backgrounds, white cards, rounded corners, subtle shadows and smooth transitions.
+- Use attractive typography and Lucide icons.
+- Avoid unnecessary scrolling and excessive content.
+- Make the website fully responsive on desktops, laptops, tablets and mobile phones.
+- Maintain consistent spacing and a clean layout.
+- Do not create a generic template-looking website.
+
+### MODULE 1: LANDING PAGE
+
+Create an attractive landing page containing:
+
+1. A navbar with the ReUseHub AI logo, Home, How It Works, About and Login.
+2. A large hero section with the heading "Give Your Waste a Second Life".
+3. A subtitle explaining how AI identifies discarded objects and discovers creative ways to reuse them.
+4. Two prominent buttons: "Get Started for Free" and "Explore How It Works".
+5. An attractive sustainability-themed hero illustration.
+6. A section explaining the three stages: Upload Waste → Discover Possibilities → Create Something New.
+7. A features section highlighting AI recognition, creative reuse suggestions, DIY tutorials and environmental impact.
+8. A beautiful footer.
+
+### MODULE 2: LOGIN AND SIGN-UP
+
+When users click "Get Started for Free" or "Login", open a beautifully designed authentication page.
+
+Include:
+- Sign in with email and password.
+- Create a new account.
+- Full name during registration.
+- Email and password fields.
+- Show/hide password option.
+- Form validation and clear error messages.
+- Forgot password option.
+- Attractive green and white design.
+
+Use Supabase Authentication for real user registration and login. Read Supabase credentials from environment variables. If credentials are not configured, provide a clearly labelled development/demo mode rather than pretending authentication is working.
+
+After successful login, redirect users to the main waste analysis dashboard.
+
+### MODULE 3: WASTE INPUT DASHBOARD
+
+After login, display a welcoming dashboard.
+
+Heading: "What Would You Like to Reuse Today?"
+
+Provide TWO input methods:
+
+**OPTION A – UPLOAD AN IMAGE**
+
+- A large drag-and-drop image upload area.
+- Allow JPG, JPEG, PNG and WEBP.
+- Show an image preview before submission.
+- Allow users to replace or remove the uploaded image.
+- After uploading, use Gemini AI to identify the object.
+- Display the original uploaded image without modifying its appearance.
+- Display the identified product name and category.
+- After identification, ask the user to describe its condition.
+
+The condition field must be mandatory. Ask whether the object has:
+- Physical damage or cracks.
+- Dirt, stains or rust.
+- Broken or missing parts.
+- Wear and tear.
+- Any other defects.
+
+Provide a text area where users can explain the condition in their own words.
+
+Do not start the final reuse analysis until the user submits the condition information.
+
+**OPTION B – DESCRIBE YOUR WASTE**
+
+Provide a form with these mandatory fields:
+
+1. Product Name: What is the discarded object?
+2. Product Condition: Describe whether it is damaged, dirty, rusty, broken, partially working or in good condition.
+
+Both fields must be mandatory.
+
+Include a submit button labelled "Analyze My Waste".
+
+### MODULE 4: GEMINI AI INTEGRATION
+
+This is the most important module.
+
+Integrate the Google Gemini API properly using the Python FastAPI backend.
+
+Use the official supported Gemini SDK and a currently available vision-capable model.
+
+The API key MUST be read from the backend .env file using environment variables.
+
+Never expose the API key in React, browser JavaScript or frontend environment variables.
+
+When a user uploads an image:
+- Send the original image to the backend.
+- Send the user's condition description.
+- Ask Gemini to identify the object, material and category.
+- Analyze its potential for safe reuse.
+
+When a user describes an object:
+- Send the product name and condition description to Gemini.
+- Analyze its material, original purpose and potential reuse possibilities.
+
+Gemini must generate:
+1. Identified object name.
+2. Object category.
+3. Material information, where identifiable.
+4. Condition summary based on user input and visible evidence.
+5. Five creative and practical reuse ideas.
+6. Required materials for each idea.
+7. Difficulty level.
+8. Estimated cost range.
+9. Safety precautions.
+
+The five suggestions must be relevant to the uploaded or described object, not generic suggestions.
+
+For example, if the user uploads a discarded plastic bottle, Gemini could suggest:
+- Small flower pot.
+- Wall hanging.
+- Decorative bottle clock.
+- Pen holder.
+- Bottle-cap spinner.
+
+These are examples only. Generate suggestions dynamically according to the actual uploaded item.
+
+Never claim that an object is safe or functional based only on an image.
+
+For potentially hazardous materials, especially lithium-ion batteries, damaged electronics, chemicals and sharp objects, do not suggest dangerous DIY modifications. Direct users to professional assessment and authorized recycling instead.
+
+### MODULE 5: SPECIAL AI THINKING ANIMATION
+
+I want a unique loading animation whenever Gemini is analyzing an object.
+
+Create a beautiful animated scene with:
+
+- A green background.
+- A circular black railway track.
+- One small black train moving continuously around the circular track.
+- Small black garbage pieces placed along the track.
+- The train should appear to collect the black garbage as it moves.
+- Smooth looping animation.
+- The animation should be centered and visually attractive.
+
+Display these changing messages during analysis:
+
+1. "Identifying your waste..."
+2. "Analyzing material and condition..."
+3. "Discovering hidden possibilities..."
+4. "Finding creative reuse ideas..."
+5. "Preparing your recommendations..."
+
+Do not display fake analysis results. Show the animation while the actual Gemini API request is processing.
+
+When analysis is complete, smoothly transition to the results screen.
+
+### MODULE 6: ANALYSIS RESULTS
+
+After Gemini completes its analysis, display:
+
+- Original uploaded image, if the image method was used.
+- Identified product name.
+- Product category.
+- Condition summary.
+- Five recommended reuse possibilities.
+
+Display each reuse idea in an attractive individual card with:
+- Idea name.
+- Short description.
+- Illustrative image or relevant visual.
+- Difficulty level.
+- Estimated cost.
+- Required materials.
+- A "Make This" button.
+
+For the description method, show the identified product details without an uploaded image.
+
+When the user clicks "Make This", prepare to navigate to the detailed DIY tutorial module. The tutorial implementation will be developed in the next development phase.
+
+### TECHNICAL REQUIREMENTS
+
+Frontend:
+- React.js with Vite.
+- Tailwind CSS.
+- React Router.
+- Lucide React icons.
+
+Backend:
+- Python FastAPI.
+- Gemini API integration.
+- Python dotenv for environment variables.
+
+Environment variables:
+- GEMINI_API_KEY
+- SUPABASE_URL
+- SUPABASE_ANON_KEY
+
+Create an appropriate .gitignore and ensure .env is excluded from Git.
+
+Create clean, reusable components and maintain a proper folder structure.
+
+Implement proper loading states, API error handling, input validation and image upload validation.
+
+Do not hardcode Gemini responses or display fake AI-generated recommendations as real results.
+
+### IMPORTANT DEVELOPMENT INSTRUCTIONS
+
+1. First inspect the existing project before modifying anything.
+2. Do not overwrite existing working code unnecessarily.
+3. Build the complete first phase, including frontend and backend.
+4. Make sure the Gemini integration actually works using the .env key.
+5. Test both image-upload and text-description workflows.
+6. Test mandatory field validation.
+7. Make sure the train animation works smoothly.
+8. Make sure the website works on mobile and desktop.
+9. Provide exact terminal commands to install dependencies and run the frontend and backend.
+10. Fix errors before declaring the phase complete.
+
+The result should look and behave like a professional AI sustainability startup website, not a basic student project.
+
+For now, complete this first phase properly. Keep the architecture ready for the next phase, which will implement detailed DIY tutorials with step-by-step images and video integration.

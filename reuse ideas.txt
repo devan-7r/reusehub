@@ -1,0 +1,193 @@
+# PROMPT 2 – ReUseHub AI: Reuse Ideas Selection & DIY Tutorial System
+
+Continue developing my existing project **ReUseHub AI**. Prompt 1 has already created the landing page, authentication, dashboard, waste input methods, Gemini AI analysis, loading animation, and five reuse suggestion cards.
+
+Now implement Phase 2. **Do not rebuild or replace Phase 1.** First inspect the existing project structure, components, styling, API endpoints, and data flow. Reuse the existing code and maintain the same green-and-white design system.
+
+## 1. Reuse Ideas Results Page
+
+After Gemini analyzes the uploaded image or text description, display five creative reuse suggestions.
+
+Each suggestion card must contain:
+
+- A relevant, attractive image representing the finished product.
+- Reuse project name.
+- Short and engaging description.
+- Difficulty level: Easy / Medium / Hard.
+- Estimated cost.
+- Time required.
+- Materials required.
+- A prominent **"Make This"** button.
+
+Example: If the user uploads a discarded plastic bottle, suggestions might include:
+1. Self-watering plant pot.
+2. Decorative table lamp.
+3. Wall-mounted organizer.
+4. Bird feeder.
+5. Plastic bottle flower decoration.
+
+These are examples only. Generate suggestions dynamically based on the actual waste item, its material, and its condition.
+
+## 2. Detailed DIY Tutorial Page
+
+When the user clicks "Make This", navigate to a dedicated tutorial page for that selected project.
+
+The tutorial page should display:
+
+**A. Project Overview**
+- Selected project name.
+- Large, attractive image of the finished product.
+- Description of what the user will create.
+- Difficulty level, estimated cost, and completion time.
+
+**B. Required Materials**
+Display all required materials in a clean checklist format.
+
+Include:
+- Material name.
+- Quantity.
+- Estimated price, where available.
+- Whether it is essential or optional.
+
+Allow users to tick materials they already have.
+
+**C. Step-by-Step Instructions**
+
+Generate a clear, beginner-friendly tutorial with numbered steps.
+
+For every step:
+- Step number and title.
+- Simple explanation of what to do.
+- Relevant illustrative image.
+- Tools or materials required for that step.
+- Important precautions wherever necessary.
+
+The instructions must be specific to the selected project, not generic repeated instructions.
+
+Include Previous Step and Next Step navigation so users can follow the tutorial easily.
+
+Add a progress indicator such as Step 2 of 6.
+
+**D. Visual Learning**
+
+Provide suitable images for:
+- The finished product.
+- Required materials.
+- Important stages of the DIY process.
+
+Use genuine, relevant images from a suitable image source or generate appropriate illustrations where possible. Do not display unrelated placeholder images or misleading images as if they show the actual steps.
+
+If step-specific images cannot be obtained, show a clean illustration placeholder with an appropriate label instead of inventing a real tutorial photograph.
+
+## 3. YouTube Video Tutorial Integration
+
+Integrate YouTube tutorials for the selected reuse project.
+
+- Search for relevant DIY tutorial videos using the YouTube Data API.
+- Search using the waste item and selected project name.
+- Display video thumbnail, title, channel name, and duration when available.
+- Add a Play Tutorial option.
+- Open or embed the selected YouTube video.
+- Show multiple relevant tutorials when available.
+
+If the YouTube API key is unavailable or the API request fails, provide a clearly labelled fallback search link to YouTube. Never display fake video results.
+
+Store the YouTube API key securely in the backend `.env` file. Never expose secret keys in frontend code.
+
+## 4. Gemini AI Integration
+
+Use the existing Gemini integration from Phase 1.
+
+When a user selects a reuse idea, send the following information to the backend:
+
+- Original waste item name.
+- Identified material.
+- Product condition.
+- Selected reuse project.
+- Any other relevant analysis already generated.
+
+Ask Gemini to generate a structured DIY tutorial containing:
+
+1. Project overview.
+2. Required materials and quantities.
+3. Estimated cost.
+4. Difficulty level.
+5. Estimated completion time.
+6. Numbered instructions.
+7. Tools required for each step.
+8. Safety precautions.
+9. Suggestions for improving the final product.
+
+The response must be dynamically generated. Do not hardcode the same tutorial for every product.
+
+Validate Gemini's response before displaying it. Handle API failures gracefully with a retry option and a useful error message.
+
+## 5. Safety System – Very Important
+
+ReUseHub AI must prioritize user safety.
+
+- For lithium-ion batteries, damaged batteries, electronic components, chemicals, sharp objects, and other hazardous waste, do not generate dangerous DIY modification instructions.
+- Never suggest opening, puncturing, heating, charging, dismantling, or modifying lithium-ion batteries.
+- For potentially hazardous materials, display a clear safety warning and recommend authorized recycling or qualified professional assistance.
+- Do not assume an item is electrically safe based only on its photograph.
+- If the object's condition is uncertain, explain that uncertainty and avoid risky instructions.
+- Keep safety warnings visible before users begin a project.
+
+## 6. User Interface and Design
+
+Maintain the existing ReUseHub AI green-and-white theme.
+
+The tutorial page should look like a premium sustainability startup product.
+
+Design requirements:
+- Modern, clean cards with rounded corners.
+- Attractive typography and consistent spacing.
+- Smooth page transitions.
+- Subtle hover animations.
+- Responsive layouts for desktop, tablet, and mobile.
+- Green progress indicators.
+- Clear navigation back to the five reuse suggestions.
+- Proper loading skeletons while tutorial data and images load.
+- No unnecessary large empty spaces.
+- Keep the interface compact and easy to understand.
+
+Add a persistent navigation option to return to the dashboard.
+
+## 7. Backend and Data Management
+
+- Extend the existing FastAPI backend rather than creating a duplicate backend.
+- Create or update the required tutorial-generation endpoint.
+- Validate incoming requests.
+- Keep Gemini and YouTube API keys in backend environment variables.
+- Reuse existing Supabase configuration if it is already implemented.
+- Preserve the selected waste item and project information while navigating between pages.
+- If Supabase is configured, optionally save generated tutorials and user progress for later access.
+- Do not make Supabase mandatory for basic tutorial generation if it has not yet been configured.
+
+## 8. Testing and Completion
+
+Test the complete flow:
+
+1. Upload or describe a discarded item.
+2. Receive five AI-generated reuse suggestions.
+3. Select one suggestion.
+4. Click Make This.
+5. View its project overview.
+6. Check the materials list.
+7. Navigate through every DIY step.
+8. Watch a relevant YouTube tutorial.
+9. Verify safety warnings for hazardous objects.
+10. Test on desktop and mobile.
+
+Fix broken navigation, API errors, image loading problems, and UI inconsistencies.
+
+**Important development instructions:**
+- Do not delete or damage working Phase 1 features.
+- Do not create duplicate components or duplicate API endpoints unnecessarily.
+- Do not use fake AI responses or fake YouTube videos.
+- Do not expose API keys in frontend code.
+- Do not leave nonfunctional buttons.
+- Keep the code organized and reusable.
+- After implementation, explain which files were created or modified, what features are complete, and the exact commands needed to run and test the project.
+
+Complete Phase 2 fully and ensure it integrates with Phase 1.

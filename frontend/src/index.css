@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    cursor: default;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='range']),
+  textarea,
+  [contenteditable='true'] {
+    cursor: text;
+  }
+}
+
+@layer utilities {
+  .bg-eco-grid {
+    background-image: radial-gradient(rgba(5, 150, 105, 0.1) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
