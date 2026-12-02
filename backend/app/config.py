@@ -61,8 +61,11 @@ class Settings:
             "http://localhost:4173",
             "http://127.0.0.1:4173",
         ]
-        if self.frontend_origin and self.frontend_origin not in origins:
-            origins.append(self.frontend_origin)
+        if self.frontend_origin:
+            for item in self.frontend_origin.split(","):
+                normalized = item.strip().rstrip("/")
+                if normalized and normalized not in origins:
+                    origins.append(normalized)
         return origins
 
 

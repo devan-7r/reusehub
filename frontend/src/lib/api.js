@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || 'https://reusehub-1.onrender.com'
+).replace(/\/$/, '');
 
 function apiUrl(path) {
   return API_BASE ? `${API_BASE}${path}` : path;
@@ -62,7 +64,7 @@ async function safeFetch(url, options = {}, timeoutMs = 45000) {
 }
 
 export async function getHealthStatus() {
-  const res = await safeFetch(apiUrl('/api/health'), {}, 10000);
+  const res = await safeFetch(apiUrl('/api/health'), {}, 30000);
   if (!res.ok) {
     throw new Error('Unable to reach backend health endpoint.');
   }
