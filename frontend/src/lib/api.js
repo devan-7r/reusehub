@@ -64,11 +64,21 @@ async function safeFetch(url, options = {}, timeoutMs = 45000) {
 }
 
 export async function getHealthStatus() {
-  const res = await safeFetch(apiUrl('/api/health'), {}, 30000);
-  if (!res.ok) {
-    throw new Error('Unable to reach backend health endpoint.');
+  const healthUrl = apiUrl('/api/health');
+  try {
+    const res = await safeFetch(healthUrl, {}, 55000);
+    if (!res.ok) {
+      throw new Error('Unable to reach backend health endpoint.');
+    }
+    return res.json();
+  } catch (firstErr) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const retryRes = await safeFetch(healthUrl, {}, 45000);
+    if (!retryRes.ok) {
+      throw firstErr;
+    }
+    return retryRes.json();
   }
-  return res.json();
 }
 
 export async function identifyWasteImage(file, signal) {
@@ -82,7 +92,7 @@ export async function identifyWasteImage(file, signal) {
       body: formData,
       signal,
     },
-    25000
+    45000
   );
   if (!res.ok) {
     throw new Error(
