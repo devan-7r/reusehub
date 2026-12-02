@@ -22,6 +22,7 @@ import {
   Trash2,
   UploadCloud,
 } from 'lucide-react';
+import EcoBackground from '../components/EcoBackground';
 import TrainLoadingOverlay from '../components/TrainLoadingOverlay';
 import { useAuth } from '../context/AuthContext';
 import { useReuse } from '../context/ReuseContext';
@@ -267,16 +268,16 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-emerald-50/40 pb-16 pt-8">
+    <div className="relative min-h-[calc(100vh-140px)] overflow-hidden bg-transparent pb-16 pt-8 text-emerald-950">
       <TrainLoadingOverlay
         visible={analyzing}
         completed={analyzeCompleted}
         itemName={analyzingLabel}
       />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Welcome Header */}
-        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-emerald-100 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-col justify-between gap-4 rounded-3xl glass-card p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
               <Leaf className="h-3.5 w-3.5" />

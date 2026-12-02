@@ -1,62 +1,68 @@
 import { Link } from 'react-router-dom';
-import { Leaf, ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-emerald-100 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div>
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                <Leaf className="h-5 w-5" />
-              </span>
-              <span className="text-lg font-extrabold text-emerald-950">
-                ReUseHub <span className="text-emerald-600">AI</span>
+    <footer className="relative border-t border-black/10 bg-white/85 backdrop-blur-md">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <Link to="/" className="group inline-flex items-center gap-2.5">
+              <img
+                src="/logo.png"
+                alt="ReUseHub AI"
+                className="h-9 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04]"
+              />
+              <span className="font-display text-xl font-bold tracking-[-0.025em] text-[#000000]">
+                ReUseHub <span className="text-[#08482D]">AI</span>
               </span>
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-emerald-900/70">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#6F6F6F]">
               Don&apos;t Throw It. Transform It. Turn everyday discarded items into safe, practical,
               creative projects guided by Gemini AI.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-6 text-sm">
+          <div className="grid grid-cols-2 gap-6 text-sm md:col-span-4">
             <div>
-              <h4 className="font-bold text-emerald-950">Platform</h4>
-              <ul className="mt-3 space-y-2 text-emerald-900/70">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#000000]">
+                Platform
+              </h4>
+              <ul className="mt-3.5 space-y-2.5 text-[#6F6F6F]">
                 <li>
-                  <a href="/#how-it-works" className="hover:text-emerald-700">
+                  <a href="/#how-it-works" className="transition-colors hover:text-[#000000]">
                     How It Works
                   </a>
                 </li>
                 <li>
-                  <a href="/#features" className="hover:text-emerald-700">
+                  <a href="/#features" className="transition-colors hover:text-[#000000]">
                     AI Features
                   </a>
                 </li>
                 <li>
-                  <a href="/#about" className="hover:text-emerald-700">
+                  <a href="/#about" className="transition-colors hover:text-[#000000]">
                     Environmental Impact
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h4 className="font-bold text-emerald-950">Get Started</h4>
-              <ul className="mt-3 space-y-2 text-emerald-900/70">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#000000]">
+                Get Started
+              </h4>
+              <ul className="mt-3.5 space-y-2.5 text-[#6F6F6F]">
                 <li>
-                  <Link to="/auth" className="hover:text-emerald-700">
+                  <Link to="/auth" className="transition-colors hover:text-[#000000]">
                     Sign In
                   </Link>
                 </li>
                 <li>
-                  <Link to="/auth?mode=signup" className="hover:text-emerald-700">
+                  <Link to="/auth?mode=signup" className="transition-colors hover:text-[#000000]">
                     Create Free Account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/dashboard" className="hover:text-emerald-700">
+                  <Link to="/dashboard" className="transition-colors hover:text-[#000000]">
                     Waste Dashboard
                   </Link>
                 </li>
@@ -64,21 +70,23 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
-              <ShieldCheck className="h-4 w-4" />
-              Safety-First Sustainability
+          <div className="md:col-span-4">
+            <div className="rounded-2xl border border-black/10 bg-[#F5F8EF]/80 p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#08482D]">
+                <ShieldCheck className="h-4 w-4" />
+                Safety-First Sustainability
+              </div>
+              <p className="mt-2.5 text-xs leading-relaxed text-[#6F6F6F]">
+                ReUseHub AI flags lithium-ion batteries, electronics, chemicals, and sharp materials
+                for authorized recycling instead of unsafe DIY modifications.
+              </p>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-emerald-900/75">
-              ReUseHub AI flags lithium-ion batteries, electronics, chemicals, and sharp materials
-              for authorized recycling instead of unsafe DIY modifications.
-            </p>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-emerald-100 pt-6 text-xs text-emerald-900/60 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-black/10 pt-6 text-xs text-[#6F6F6F] sm:flex-row">
           <p>© {new Date().getFullYear()} ReUseHub AI. Built for circular living.</p>
-          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#08482D]">
             <Sparkles className="h-3.5 w-3.5" />
             Powered by Google Gemini &amp; Responsible Upcycling
           </span>

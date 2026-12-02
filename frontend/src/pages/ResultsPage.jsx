@@ -15,6 +15,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
+import EcoBackground from '../components/EcoBackground';
 import IdeasBinReveal from '../components/IdeasBinReveal';
 import ItemChatPanel from '../components/ItemChatPanel';
 import { IdeaProductVisual } from '../components/ProductVisuals';
@@ -102,8 +103,8 @@ export default function ResultsPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-emerald-50/40 pb-16 pt-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-[calc(100vh-140px)] overflow-hidden bg-transparent pb-16 pt-8 text-emerald-950">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link

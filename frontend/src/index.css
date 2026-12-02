@@ -1,12 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0.15) 20%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0) 60%,
+      rgba(255, 255, 255, 0.15) 80%,
+      rgba(255, 255, 255, 0.45) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
 @layer base {
   html,
   body {
-    overflow-x: hidden;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+    background-color: #FFFFFF;
+    color: #1D1D1F;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     cursor: default;
   }
 
@@ -15,11 +55,255 @@
   [contenteditable='true'] {
     cursor: text;
   }
+
+  button,
+  a,
+  [role='button'] {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      box-shadow 220ms ease;
+  }
+
+  button:active:not(:disabled),
+  a:active,
+  [role='button']:active {
+    transform: scale(0.97);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F5F8EF;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #DAE7C7;
+    border-radius: 9999px;
+    border: 2px solid #F5F8EF;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #08482D;
+  }
 }
 
 @layer utilities {
-  .bg-eco-grid {
-    background-image: radial-gradient(rgba(5, 150, 105, 0.1) 1px, transparent 1px);
-    background-size: 24px 24px;
+  .bg-mint-studio {
+    background-color: #F5F8EF;
+    background-image:
+      radial-gradient(at 15% 12%, rgba(218, 231, 199, 0.55) 0px, transparent 50%),
+      radial-gradient(at 85% 8%, rgba(218, 231, 199, 0.45) 0px, transparent 48%),
+      radial-gradient(rgba(8, 72, 45, 0.045) 1px, transparent 1px);
+    background-size: auto, auto, 24px 24px;
+  }
+
+  .bg-eco-mesh {
+    background-color: #F5F8EF;
+    background-image:
+      radial-gradient(at 12% 18%, rgba(218, 231, 199, 0.65) 0px, transparent 52%),
+      radial-gradient(at 88% 12%, rgba(218, 231, 199, 0.45) 0px, transparent 48%),
+      radial-gradient(at 75% 82%, rgba(218, 231, 199, 0.5) 0px, transparent 55%);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Reelmark-style hero entrance animations */
+@keyframes heroDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes heroBlurRise {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drawStroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-anim-pop {
+  opacity: 0;
+  animation: heroPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.hero-anim-line-1 {
+  opacity: 0;
+  animation: heroBlurRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+.hero-anim-line-2 {
+  opacity: 0;
+  animation: heroBlurRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+
+.hero-anim-sub {
+  opacity: 0;
+  animation: heroBlurRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
+}
+
+.hero-anim-carousel {
+  opacity: 0;
+  animation: heroBlurRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.hero-anim-cta {
+  opacity: 0;
+  animation: heroScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+}
+
+.hero-anim-note {
+  opacity: 0;
+  animation: heroPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
+}
+
+.doodle-stroke {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: drawStroke 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+
+/* Page route transition & top progress bar */
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes routeProgress {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.page-transition-enter {
+  animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.route-progress-bar {
+  transform-origin: left center;
+  animation: routeProgress 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes smokePuff {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 0px) scale(0.45);
+  }
+  20% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-26px, -34px) scale(2.2);
+  }
+}
+
+.train-smoke-puff {
+  animation: smokePuff 1.15s ease-out infinite;
+}
+
+/* Scroll reveal utility */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-leaf-sway,
+  .animate-spin-slow,
+  .animate-marquee,
+  .page-transition-enter,
+  .route-progress-bar,
+  .hero-anim-pop,
+  .hero-anim-line-1,
+  .hero-anim-line-2,
+  .hero-anim-sub,
+  .hero-anim-carousel,
+  .hero-anim-cta,
+  .hero-anim-note,
+  .doodle-stroke {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .reveal-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
