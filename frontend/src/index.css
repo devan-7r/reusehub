@@ -306,4 +306,101 @@
     transform: none !important;
     transition: none !important;
   }
+
+  .animate-bin-bob {
+    animation: bin-bob 2.8s ease-in-out infinite;
+  }
+
+  .animate-bin-arm-left {
+    animation: bin-arm-left 1.7s ease-in-out infinite;
+  }
+
+  .animate-bin-arm-right {
+    animation: bin-arm-right 1.7s ease-in-out infinite;
+  }
+
+  .animate-bin-eyes {
+    animation: bin-eye-look 4.4s ease-in-out infinite;
+  }
+
+  .animate-bin-blink {
+    animation: bin-blink 4.4s ease-in-out infinite;
+  }
+}
+
+@keyframes bin-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes bin-arm-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes bin-arm-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes bin-eye-look {
+  0%,
+  18%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  26%,
+  42% {
+    transform: translate(2.8px, -0.8px);
+  }
+  50%,
+  64% {
+    transform: translate(-2.8px, -0.5px);
+  }
+  74%,
+  86% {
+    transform: translate(0px, -1.6px);
+  }
+}
+
+@keyframes bin-blink {
+  0%,
+  44%,
+  48%,
+  88%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  90% {
+    transform: scaleY(0.12);
+  }
 }

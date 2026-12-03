@@ -10,6 +10,7 @@ import { Sparkles } from 'lucide-react';
  */
 export default function IdeasBinReveal({ revealKey, items, renderCard }) {
   const [phase, setPhase] = useState('closed'); // 'closed' | 'opening' | 'revealed'
+  const [handsUp, setHandsUp] = useState(false);
   const [lidOpen, setLidOpen] = useState(false);
   const [binExit, setBinExit] = useState(false);
 
@@ -19,6 +20,7 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
   // Reset to closed bin whenever a brand-new analysis is shown
   useEffect(() => {
     setPhase('closed');
+    setHandsUp(false);
     setLidOpen(false);
     setBinExit(false);
   }, [revealKey]);
@@ -42,7 +44,7 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
     const binOriginX = binRect.left + binRect.width / 2;
     const binOriginY = binRect.top + binRect.height * 0.34;
 
-    // 1. First frame: place every card collapsed inside the open bin mouth
+    // 1. First frame: place every card collapsed inside the bin mouth
     cards.forEach((card) => {
       const cardRect = card.getBoundingClientRect();
       const cardCenterX = cardRect.left + cardRect.width / 2;
@@ -60,8 +62,13 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
     void cards[0].offsetWidth;
 
     let rafId2 = null;
+    // 2. Immediately raise both hands up to the top of the bin
     const rafId1 = requestAnimationFrame(() => {
-      // Open the lid first as cards start emerging
+      setHandsUp(true);
+    });
+
+    // 3. Once hands reach the top, flip the lid open and release the idea cards
+    const lidTimer = setTimeout(() => {
       setLidOpen(true);
 
       rafId2 = requestAnimationFrame(() => {
@@ -72,14 +79,14 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
           card.style.opacity = '1';
         });
       });
-    });
+    }, 240);
 
-    // Slide the bin right and fade it away as cards finish emerging
+    // 4. Slide the bin right and fade it away as cards finish emerging
     const exitTimer = setTimeout(() => {
       setBinExit(true);
-    }, 420);
+    }, 660);
 
-    // Clean up inline styles and unmount the faded bin once settled
+    // 5. Clean up inline styles and unmount the faded bin once settled
     const doneTimer = setTimeout(() => {
       cards.forEach((card) => {
         card.style.transition = '';
@@ -88,11 +95,12 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
         card.style.willChange = '';
       });
       setPhase('revealed');
-    }, 1350);
+    }, 1580);
 
     return () => {
       cancelAnimationFrame(rafId1);
       if (rafId2) cancelAnimationFrame(rafId2);
+      clearTimeout(lidTimer);
       clearTimeout(exitTimer);
       clearTimeout(doneTimer);
     };
@@ -136,7 +144,7 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
               {/* Soft eco glow behind bin */}
               <div className="absolute inset-6 rounded-full bg-emerald-200/45 blur-2xl transition-opacity duration-300 group-hover:bg-emerald-300/55" />
 
-              {/* Big Trash Bin SVG */}
+              {/* Animated 3D Mascot Recycling Bin SVG (same 210x220 size & position) */}
               <svg
                 width="210"
                 height="220"
@@ -145,82 +153,166 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
                 xmlns="http://www.w3.org/2000/svg"
                 className="relative drop-shadow-lg transition-transform duration-300 group-hover:scale-[1.03]"
               >
+                <defs>
+                  <linearGradient id="mascotBodyGrad" x1="45" y1="54" x2="165" y2="188" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#4ade5e" />
+                    <stop offset="55%" stopColor="#22b94c" />
+                    <stop offset="100%" stopColor="#138a36" />
+                  </linearGradient>
+                  <linearGradient id="mascotLidGrad" x1="36" y1="22" x2="174" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#6ee77a" />
+                    <stop offset="55%" stopColor="#2bc455" />
+                    <stop offset="100%" stopColor="#15913a" />
+                  </linearGradient>
+                  <linearGradient id="mascotLimbGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#4ade5e" />
+                    <stop offset="100%" stopColor="#148f38" />
+                  </linearGradient>
+                </defs>
+
                 {/* Ground shadow */}
-                <ellipse cx="105" cy="206" rx="72" ry="9" fill="#064e3b" fillOpacity="0.14" />
+                <ellipse cx="105" cy="208" rx="64" ry="8" fill="#064e3b" fillOpacity="0.16" />
 
-                {/* Hinged Lid (rotates open from left hinge at x=36, y=54) */}
-                <g
-                  style={{
-                    transformOrigin: '36px 54px',
-                    transform: lidOpen
-                      ? 'rotate(-52deg) translateY(-10px)'
-                      : 'rotate(0deg)',
-                    transition: 'transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-                  }}
-                >
-                  {/* Top handle */}
+                {/* Mascot group with subtle idle breathing bob */}
+                <g className={phase === 'closed' ? 'animate-bin-bob' : ''}>
+                  {/* Chunky green feet */}
+                  <ellipse cx="79" cy="196" rx="17" ry="10" fill="url(#mascotLimbGrad)" />
+                  <rect x="69" y="180" width="20" height="16" rx="8" fill="#189c3f" />
+                  <ellipse cx="131" cy="196" rx="17" ry="10" fill="url(#mascotLimbGrad)" />
+                  <rect x="121" y="180" width="20" height="16" rx="8" fill="#189c3f" />
+
+                  {/* Left Arm & Hand (shakes when closed; reaches up to bin lid on click) */}
+                  <g
+                    className={phase === 'closed' ? 'animate-bin-arm-left' : ''}
+                    style={{
+                      transformOrigin: '48px 124px',
+                      transform: handsUp ? 'rotate(138deg)' : undefined,
+                      transition: 'transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1)',
+                    }}
+                  >
+                    <path
+                      d="M48 124 C34 128 24 144 26 159"
+                      stroke="url(#mascotLimbGrad)"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                    />
+                    {/* Rounded hand + thumb */}
+                    <circle cx="27" cy="162" r="10" fill="#25bf50" />
+                    <circle cx="34" cy="158" r="5" fill="#43d962" />
+                  </g>
+
+                  {/* Right Arm & Hand (shakes when closed; reaches up to bin lid on click) */}
+                  <g
+                    className={phase === 'closed' ? 'animate-bin-arm-right' : ''}
+                    style={{
+                      transformOrigin: '162px 124px',
+                      transform: handsUp ? 'rotate(-138deg)' : undefined,
+                      transition: 'transform 260ms cubic-bezier(0.34, 1.4, 0.64, 1)',
+                    }}
+                  >
+                    <path
+                      d="M162 124 C176 128 186 144 184 159"
+                      stroke="url(#mascotLimbGrad)"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="183" cy="162" r="10" fill="#25bf50" />
+                    <circle cx="176" cy="158" r="5" fill="#43d962" />
+                  </g>
+
+                  {/* Bin mouth interior (visible when lid lifts open) */}
+                  <rect x="44" y="52" width="122" height="12" rx="6" fill="#064e3b" />
+
+                  {/* Main 3D rounded mascot bin body */}
                   <path
-                    d="M84 36 V26 C84 21.5 87.5 18 92 18 H118 C122.5 18 126 21.5 126 26 V36"
-                    stroke="#065f46"
-                    strokeWidth="6"
+                    d="M44 58 H166 L157 174 C156 183 149 189 140 189 H70 C61 189 54 183 53 174 Z"
+                    fill="url(#mascotBodyGrad)"
+                  />
+                  {/* Soft glossy highlight on left edge */}
+                  <path
+                    d="M52 66 C53 66 56 66 58 66 L64 176 C60 176 58 174 57 170 Z"
+                    fill="#ffffff"
+                    fillOpacity="0.18"
+                  />
+
+                  {/* Expressive Eyebrows */}
+                  <path
+                    d={handsUp ? 'M71 71 Q82 65 92 71' : 'M71 74 Q82 69 92 74'}
+                    stroke="#064e3b"
+                    strokeWidth="3.2"
                     strokeLinecap="round"
-                    fill="none"
                   />
-                  {/* Lid dome */}
                   <path
-                    d="M36 50 C36 39 46 34 60 34 H150 C164 34 174 39 174 50 Z"
-                    fill="#047857"
+                    d={handsUp ? 'M118 71 Q128 65 139 71' : 'M118 74 Q128 69 139 74'}
+                    stroke="#064e3b"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
                   />
-                  {/* Lid rim */}
-                  <rect x="28" y="48" width="154" height="14" rx="7" fill="#065f46" />
-                  <rect x="34" y="51" width="142" height="4" rx="2" fill="#10b981" fillOpacity="0.35" />
+
+                  {/* Realistic Moving & Blinking Eyes */}
+                  <g
+                    className={phase === 'closed' ? 'animate-bin-blink' : ''}
+                    style={{ transformOrigin: '105px 92px' }}
+                  >
+                    {/* Eye whites */}
+                    <ellipse cx="83" cy="92" rx="13" ry="15" fill="#ffffff" stroke="#065f46" strokeWidth="1.5" />
+                    <ellipse cx="127" cy="92" rx="13" ry="15" fill="#ffffff" stroke="#065f46" strokeWidth="1.5" />
+
+                    {/* Moving pupils + specular highlights */}
+                    <g
+                      className={phase === 'closed' ? 'animate-bin-eyes' : ''}
+                      style={handsUp ? { transform: 'translate(0px, -3px)' } : undefined}
+                    >
+                      <circle cx="84" cy="93" r="8" fill="#0f172a" />
+                      <circle cx="81" cy="89" r="3" fill="#ffffff" />
+                      <circle cx="87" cy="96" r="1.4" fill="#ffffff" fillOpacity="0.8" />
+
+                      <circle cx="126" cy="93" r="8" fill="#0f172a" />
+                      <circle cx="123" cy="89" r="3" fill="#ffffff" />
+                      <circle cx="129" cy="96" r="1.4" fill="#ffffff" fillOpacity="0.8" />
+                    </g>
+                  </g>
+
+                  {/* Happy open mouth with pink tongue */}
+                  <path
+                    d="M89 113 Q105 117 121 113 C120 125 113 130 105 130 C97 130 90 125 89 113 Z"
+                    fill="#1e1b18"
+                  />
+                  <path
+                    d="M96 124 Q105 120 114 124 C112 128 109 130 105 130 C101 130 98 128 96 124 Z"
+                    fill="#fb7185"
+                  />
+
+                  {/* Crisp White 3-Arrow Recycling Emblem */}
+                  <g transform="translate(105, 158)" fill="#f8fafc">
+                    <path d="M-2 -18 L6 -18 L10 -10 L14 -12 L9 -2 L-1 -5 L3 -7 Z" />
+                    <path d="M14 -2 L19 7 L11 14 L14 17 L4 14 L7 4 L9 8 Z" />
+                    <path d="M-15 6 L-10 -3 L-3 1 L-5 -3 L-16 -2 L-19 9 L-15 7 Z" />
+                    <path d="M-13 9 H2 V15 H-11 C-14 15 -16 12 -13 9 Z" />
+                  </g>
+
+                  {/* Hinged 3D Lid (rotates open from left hinge when hands reach the top) */}
+                  <g
+                    style={{
+                      transformOrigin: '36px 50px',
+                      transform: lidOpen
+                        ? 'rotate(-54deg) translateY(-10px)'
+                        : 'rotate(0deg)',
+                      transition: 'transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    }}
+                  >
+                    {/* Lid dome */}
+                    <path
+                      d="M40 44 C40 28 52 22 68 22 H142 C158 22 170 28 170 44 Z"
+                      fill="url(#mascotLidGrad)"
+                    />
+                    {/* Raised top handle bar */}
+                    <rect x="82" y="25" width="46" height="9" rx="4.5" fill="#4ade80" stroke="#15803d" strokeWidth="1.5" />
+                    {/* Thick rounded lid lip */}
+                    <rect x="30" y="42" width="150" height="15" rx="7.5" fill="url(#mascotLidGrad)" />
+                    <rect x="38" y="45" width="134" height="4" rx="2" fill="#ffffff" fillOpacity="0.28" />
+                  </g>
                 </g>
-
-                {/* Bin mouth rim (visible when lid opens) */}
-                <rect x="38" y="58" width="134" height="10" rx="4" fill="#022c22" />
-
-                {/* Bin main body */}
-                <path
-                  d="M42 66 H168 L156 192 C155 198 150 202 144 202 H66 C60 202 55 198 54 192 L42 66 Z"
-                  fill="#059669"
-                />
-                {/* Subtle left highlight & right shading */}
-                <path
-                  d="M42 66 H66 L72 202 H66 C60 202 55 198 54 192 L42 66 Z"
-                  fill="#10b981"
-                  fillOpacity="0.4"
-                />
-                <path
-                  d="M144 66 H168 L156 192 C155 198 150 202 144 202 H138 L144 66 Z"
-                  fill="#064e3b"
-                  fillOpacity="0.22"
-                />
-
-                {/* Vertical ribs */}
-                <rect x="66" y="84" width="7" height="96" rx="3.5" fill="#064e3b" fillOpacity="0.24" />
-                <rect x="137" y="84" width="7" height="96" rx="3.5" fill="#064e3b" fillOpacity="0.24" />
-
-                {/* Center Eco badge */}
-                <circle cx="105" cy="130" r="24" fill="#ecfdf5" fillOpacity="0.95" />
-                <path
-                  d="M100 118 L106 113 L111 119 M114 126 L118 134 L110 135 M95 135 L91 127 L99 125"
-                  stroke="#059669"
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M96 135 H114"
-                  stroke="#047857"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-
-                {/* Bottom wheels */}
-                <circle cx="58" cy="202" r="9" fill="#1f2937" />
-                <circle cx="58" cy="202" r="3.5" fill="#9ca3af" />
-                <circle cx="152" cy="202" r="9" fill="#1f2937" />
-                <circle cx="152" cy="202" r="3.5" fill="#9ca3af" />
               </svg>
 
               {phase === 'closed' && (
