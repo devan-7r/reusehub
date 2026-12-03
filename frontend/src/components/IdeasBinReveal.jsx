@@ -144,10 +144,10 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
               {/* Soft eco glow behind bin */}
               <div className="absolute inset-6 rounded-full bg-emerald-200/45 blur-2xl transition-opacity duration-300 group-hover:bg-emerald-300/55" />
 
-              {/* Animated 3D Mascot Recycling Bin SVG (same 210x220 size & position) */}
+              {/* Animated 3D Mascot Recycling Bin SVG (slightly larger 232x242, same position) */}
               <svg
-                width="210"
-                height="220"
+                width="232"
+                height="242"
                 viewBox="0 0 210 220"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -283,12 +283,17 @@ export default function IdeasBinReveal({ revealKey, items, renderCard }) {
                     fill="#fb7185"
                   />
 
-                  {/* Crisp White 3-Arrow Recycling Emblem */}
+                  {/* Crisp Symmetric White 3-Arrow Recycling Emblem */}
                   <g transform="translate(105, 158)" fill="#f8fafc">
-                    <path d="M-2 -18 L6 -18 L10 -10 L14 -12 L9 -2 L-1 -5 L3 -7 Z" />
-                    <path d="M14 -2 L19 7 L11 14 L14 17 L4 14 L7 4 L9 8 Z" />
-                    <path d="M-15 6 L-10 -3 L-3 1 L-5 -3 L-16 -2 L-19 9 L-15 7 Z" />
-                    <path d="M-13 9 H2 V15 H-11 C-14 15 -16 12 -13 9 Z" />
+                    <path d="M-4 -15 H4 L10 -5 L13.5 -7 L11 2.5 L1.5 0 L5 -2 L1 -9 H-4 Z" />
+                    <path
+                      d="M-4 -15 H4 L10 -5 L13.5 -7 L11 2.5 L1.5 0 L5 -2 L1 -9 H-4 Z"
+                      transform="rotate(120)"
+                    />
+                    <path
+                      d="M-4 -15 H4 L10 -5 L13.5 -7 L11 2.5 L1.5 0 L5 -2 L1 -9 H-4 Z"
+                      transform="rotate(240)"
+                    />
                   </g>
 
                   {/* Hinged 3D Lid (rotates open from left hinge when hands reach the top) */}
