@@ -167,16 +167,127 @@ export async function generateTutorial(payload) {
   return res.json();
 }
 
+function extractJsonObject(rawText) {
+  const text = String(rawText || '').trim();
+  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fence ? fence[1].trim() : text;
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error('Could not parse translated JSON response.');
+  }
+  return JSON.parse(candidate.slice(start, end + 1));
+}
+
+async function translateViaChatFallback(payload) {
+  const { target_language, source_item_name, tutorial, item_context } = payload;
+  const compactData = {
+    source_item_name,
+    project_name: tutorial.project_name,
+    overview: tutorial.overview,
+    difficulty_label: tutorial.difficulty,
+    completion_time: tutorial.completion_time,
+    safety_warning: tutorial.safety_warning,
+    safety_precautions: tutorial.safety_precautions || [],
+    materials: (tutorial.materials || []).map((m) => ({
+      name: m.name,
+      quantity: m.quantity,
+      estimated_price: m.estimated_price,
+      essential: m.essential,
+    })),
+    steps: (tutorial.steps || []).map((s) => ({
+      step_number: s.step_number,
+      title: s.title,
+      instruction: s.instruction,
+      tools_needed: s.tools_needed || [],
+      precaution: s.precaution || null,
+      visual_caption: s.visual_caption || '',
+      visual_type: s.visual_type || 'assemble',
+    })),
+    improvement_tips: tutorial.improvement_tips || [],
+  };
+
+  const uiLabelsObj = {
+    back_to_suggestions: 'Back to 5 Suggestions',
+    dashboard: 'Dashboard',
+    source_item: 'Source Item',
+    safety_warning_title: 'Safety Warning — Hazardous Material Detected',
+    safety_precautions_title: 'Safety Precautions Before You Begin',
+    diy_project_overview: 'DIY Project Overview',
+    difficulty_label: 'Difficulty',
+    est_cost_label: 'Est. Cost',
+    time_label: 'Time',
+    mark_completed: 'Mark Project as Completed',
+    completed_recorded: 'Completed & Recorded in Impact',
+    step_by_step_instructions: 'Step-by-Step Instructions',
+    step_label: 'Step',
+    of_label: 'of',
+    tools_for_step: 'Tools / Materials for This Step',
+    precaution_label: 'Precaution',
+    previous_step: 'Previous Step',
+    next_step: 'Next Step',
+    finish_mark_complete: 'Finish & Mark Complete',
+    project_completed: 'Project Completed',
+    pro_tips_title: 'Pro Tips to Upgrade Your Finished Project',
+    required_materials: 'Required Materials',
+    essential_label: 'Essential',
+    optional_label: 'Optional',
+    qty_label: 'Qty',
+    est_label: 'Est.',
+    video_guides: 'Video Guides',
+    related_youtube: 'Related YouTube DIY Tutorials',
+    open_youtube_search: 'Open YouTube Search',
+    play_tutorial: 'Play Tutorial',
+  };
+
+  const chunkedHistory = [];
+  const jsonStr = JSON.stringify(compactData);
+  for (let i = 0; i < jsonStr.length; i += 2400) {
+    chunkedHistory.push({ role: 'user', content: jsonStr.slice(i, i + 2400) });
+  }
+  chunkedHistory.push({
+    role: 'user',
+    content: `UI_LABELS_JSON: ${JSON.stringify(uiLabelsObj)}`,
+  });
+
+  const chatRes = await chatAboutWaste({
+    message: `Translate ALL values of the tutorial JSON and UI_LABELS_JSON from the previous messages into ${target_language} (native script). Keep exact keys, step_number, essential booleans, visual_type, and ₹ prices. Return ONLY one valid JSON object containing all tutorial fields plus "ui_labels" and "target_language": "${target_language}". No markdown prose.`,
+    object_name: source_item_name || tutorial.project_name || 'Item',
+    category: item_context?.category || 'Household',
+    material: item_context?.material || 'Mixed',
+    condition_summary: item_context?.condition_summary || 'Clean condition',
+    is_hazardous: Boolean(tutorial.is_hazardous),
+    safety_precautions: tutorial.safety_precautions || [],
+    reuse_ideas_summary: [tutorial.project_name],
+    history: chunkedHistory,
+  });
+
+  const parsed = extractJsonObject(chatRes.reply);
+  return {
+    target_language,
+    ...compactData,
+    ...parsed,
+    ui_labels: { ...uiLabelsObj, ...(parsed.ui_labels || {}) },
+  };
+}
+
 export async function translateTutorial(payload) {
   const res = await safeFetch(
     apiUrl('/api/tutorial/translate'),
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        target_language: payload.target_language,
+        source_item_name: payload.source_item_name,
+        tutorial: payload.tutorial,
+      }),
     },
     45000
   );
+  if (res.status === 404) {
+    return translateViaChatFallback(payload);
+  }
   if (!res.ok) {
     throw new Error(
       await parseErrorMessage(res, 'Failed to translate tutorial.')

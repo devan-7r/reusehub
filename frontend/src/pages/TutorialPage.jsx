@@ -276,6 +276,11 @@ export default function TutorialPage() {
         target_language: lang.name,
         source_item_name: analysisResult?.object_name || '',
         tutorial,
+        item_context: {
+          category: analysisResult?.category,
+          material: analysisResult?.material,
+          condition_summary: analysisResult?.condition_summary,
+        },
       });
       setTranslatedCache((prev) => ({ ...prev, [tKey]: translated }));
       setSelectedLangCode(lang.code);
