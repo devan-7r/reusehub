@@ -167,6 +167,24 @@ export async function generateTutorial(payload) {
   return res.json();
 }
 
+export async function translateTutorial(payload) {
+  const res = await safeFetch(
+    apiUrl('/api/tutorial/translate'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    45000
+  );
+  if (!res.ok) {
+    throw new Error(
+      await parseErrorMessage(res, 'Failed to translate tutorial.')
+    );
+  }
+  return res.json();
+}
+
 export async function searchYouTubeTutorials(query, maxResults = 4) {
   const params = new URLSearchParams({
     q: query,

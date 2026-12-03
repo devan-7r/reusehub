@@ -254,3 +254,74 @@ class YouTubeSearchResponse(BaseModel):
 class ReferenceImageResponse(BaseModel):
     query: str
     image_url: str | None = None
+
+
+class TutorialUiLabels(BaseModel):
+    back_to_suggestions: str
+    dashboard: str
+    source_item: str
+    safety_warning_title: str
+    safety_precautions_title: str
+    diy_project_overview: str
+    difficulty_label: str
+    est_cost_label: str
+    time_label: str
+    mark_completed: str
+    completed_recorded: str
+    step_by_step_instructions: str
+    step_label: str
+    of_label: str
+    tools_for_step: str
+    precaution_label: str
+    previous_step: str
+    next_step: str
+    finish_mark_complete: str
+    project_completed: str
+    pro_tips_title: str
+    required_materials: str
+    essential_label: str
+    optional_label: str
+    qty_label: str
+    est_label: str
+    video_guides: str
+    related_youtube: str
+    open_youtube_search: str
+    play_tutorial: str
+
+
+class TutorialTranslateRequest(BaseModel):
+    target_language: str = Field(..., min_length=2, max_length=60)
+    source_item_name: str = Field(default="", max_length=200)
+    tutorial: TutorialResponse
+
+
+class TranslatedMaterialItem(BaseModel):
+    name: str
+    quantity: str
+    estimated_price: str
+    essential: bool = True
+
+
+class TranslatedStepItem(BaseModel):
+    step_number: int = Field(..., ge=1)
+    title: str
+    instruction: str
+    tools_needed: list[str] = Field(default_factory=list)
+    precaution: str | None = None
+    visual_caption: str
+    visual_type: str = "assemble"
+
+
+class TutorialTranslateResponse(BaseModel):
+    target_language: str
+    source_item_name: str
+    project_name: str
+    overview: str
+    difficulty_label: str
+    completion_time: str
+    safety_warning: str | None = None
+    safety_precautions: list[str]
+    materials: list[TranslatedMaterialItem]
+    steps: list[TranslatedStepItem]
+    improvement_tips: list[str]
+    ui_labels: TutorialUiLabels

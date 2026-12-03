@@ -13,6 +13,8 @@ from app.schemas import (
     ReferenceImageResponse,
     TutorialRequest,
     TutorialResponse,
+    TutorialTranslateRequest,
+    TutorialTranslateResponse,
     WasteChatRequest,
     WasteChatResponse,
     YouTubeSearchResponse,
@@ -24,6 +26,7 @@ from app.services.gemini_service import (
     chat_about_waste,
     generate_diy_tutorial,
     identify_waste_image,
+    translate_tutorial_content,
 )
 from app.services.image_search_service import find_reference_image
 from app.services.youtube_service import search_diy_tutorials
@@ -142,6 +145,16 @@ def analyze_text_endpoint(payload: AnalyzeTextRequest) -> AnalysisResponse:
 def generate_tutorial_endpoint(payload: TutorialRequest) -> TutorialResponse:
     try:
         return generate_diy_tutorial(payload)
+    except GeminiServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@app.post("/api/tutorial/translate", response_model=TutorialTranslateResponse)
+def translate_tutorial_endpoint(
+    payload: TutorialTranslateRequest,
+) -> TutorialTranslateResponse:
+    try:
+        return translate_tutorial_content(payload)
     except GeminiServiceError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

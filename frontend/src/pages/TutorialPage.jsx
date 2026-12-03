@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   Award,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   ExternalLink,
   IndianRupee,
+  Languages,
   Lightbulb,
+  Loader2,
   Play,
   RefreshCw,
   ShieldAlert,
@@ -28,11 +32,58 @@ import {
   fetchReferenceImage,
   generateTutorial,
   searchYouTubeTutorials,
+  translateTutorial,
 } from '../lib/api';
 import {
   formatCostInRupees,
   getSelectedIdeaVisual,
 } from '../lib/ideaImages';
+
+const TUTORIAL_LANGUAGES = [
+  { code: 'en', name: 'English', nativeLabel: 'English' },
+  { code: 'ta', name: 'Tamil', nativeLabel: 'தமிழ் (Tamil)' },
+  { code: 'hi', name: 'Hindi', nativeLabel: 'हिन्दी (Hindi)' },
+  { code: 'ml', name: 'Malayalam', nativeLabel: 'മലയാളം (Malayalam)' },
+  { code: 'kn', name: 'Kannada', nativeLabel: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'te', name: 'Telugu', nativeLabel: 'తెలుగు (Telugu)' },
+  { code: 'mr', name: 'Marathi', nativeLabel: 'मराठी (Marathi)' },
+  { code: 'bn', name: 'Bengali', nativeLabel: 'বাংলা (Bengali)' },
+  { code: 'gu', name: 'Gujarati', nativeLabel: 'ગુજરાતી (Gujarati)' },
+  { code: 'pa', name: 'Punjabi', nativeLabel: 'ਪੰਜਾਬੀ (Punjabi)' },
+];
+
+const DEFAULT_UI_LABELS = {
+  back_to_suggestions: 'Back to 5 Suggestions',
+  dashboard: 'Dashboard',
+  source_item: 'Source Item',
+  safety_warning_title: 'Safety Warning — Hazardous Material Detected',
+  safety_precautions_title: 'Safety Precautions Before You Begin',
+  diy_project_overview: 'DIY Project Overview',
+  difficulty_label: 'Difficulty',
+  est_cost_label: 'Est. Cost',
+  time_label: 'Time',
+  mark_completed: 'Mark Project as Completed',
+  completed_recorded: 'Completed & Recorded in Impact',
+  step_by_step_instructions: 'Step-by-Step Instructions',
+  step_label: 'Step',
+  of_label: 'of',
+  tools_for_step: 'Tools / Materials for This Step',
+  precaution_label: 'Precaution',
+  previous_step: 'Previous Step',
+  next_step: 'Next Step',
+  finish_mark_complete: 'Finish & Mark Complete',
+  project_completed: 'Project Completed',
+  pro_tips_title: 'Pro Tips to Upgrade Your Finished Project',
+  required_materials: 'Required Materials',
+  essential_label: 'Essential',
+  optional_label: 'Optional',
+  qty_label: 'Qty',
+  est_label: 'Est.',
+  video_guides: 'Video Guides',
+  related_youtube: 'Related YouTube DIY Tutorials',
+  open_youtube_search: 'Open YouTube Search',
+  play_tutorial: 'Play Tutorial',
+};
 
 export default function TutorialPage() {
   const {
@@ -67,6 +118,13 @@ export default function TutorialPage() {
   const [completionBanner, setCompletionBanner] = useState('');
   const [searchedItemImage, setSearchedItemImage] = useState(null);
   const [stepImgFailed, setStepImgFailed] = useState(false);
+
+  const [selectedLangCode, setSelectedLangCode] = useState('en');
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [translatingLang, setTranslatingLang] = useState(false);
+  const [translationError, setTranslationError] = useState('');
+  const [translatedCache, setTranslatedCache] = useState({});
+  const langMenuRef = useRef(null);
 
   const loadYouTube = useCallback(async (query) => {
     setLoadingYt(true);
@@ -173,6 +231,63 @@ export default function TutorialPage() {
     };
   }, [uploadedImagePreview, analysisResult?.object_name]);
 
+  useEffect(() => {
+    setSelectedLangCode('en');
+    setLangMenuOpen(false);
+    setTranslationError('');
+  }, [cacheKey]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [langMenuOpen]);
+
+  const handleSelectLanguage = async (lang) => {
+    setLangMenuOpen(false);
+    setTranslationError('');
+    if (!tutorial || lang.code === selectedLangCode) return;
+    if (lang.code === 'en') {
+      setSelectedLangCode('en');
+      return;
+    }
+
+    const tKey = `${cacheKey}::${lang.code}`;
+    if (translatedCache[tKey]) {
+      setSelectedLangCode(lang.code);
+      return;
+    }
+
+    setTranslatingLang(true);
+    try {
+      const translated = await translateTutorial({
+        target_language: lang.name,
+        source_item_name: analysisResult?.object_name || '',
+        tutorial,
+      });
+      setTranslatedCache((prev) => ({ ...prev, [tKey]: translated }));
+      setSelectedLangCode(lang.code);
+    } catch (err) {
+      setTranslationError(
+        err.message || `Could not translate page to ${lang.name}. Please try again.`
+      );
+    } finally {
+      setTranslatingLang(false);
+    }
+  };
+
   if (!analysisResult || !selectedIdea) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
@@ -227,7 +342,49 @@ export default function TutorialPage() {
     );
   };
 
-  const steps = tutorial?.steps || [];
+  const activeTranslation =
+    selectedLangCode !== 'en' && cacheKey
+      ? translatedCache[`${cacheKey}::${selectedLangCode}`] || null
+      : null;
+
+  const displayTutorial = activeTranslation
+    ? {
+        ...tutorial,
+        project_name: activeTranslation.project_name || tutorial.project_name,
+        overview: activeTranslation.overview || tutorial.overview,
+        difficulty: activeTranslation.difficulty_label || tutorial.difficulty,
+        completion_time: activeTranslation.completion_time || tutorial.completion_time,
+        safety_warning: activeTranslation.safety_warning ?? tutorial.safety_warning,
+        safety_precautions:
+          activeTranslation.safety_precautions?.length > 0
+            ? activeTranslation.safety_precautions
+            : tutorial.safety_precautions,
+        materials:
+          activeTranslation.materials?.length > 0
+            ? activeTranslation.materials
+            : tutorial.materials,
+        steps:
+          activeTranslation.steps?.length > 0
+            ? activeTranslation.steps
+            : tutorial.steps,
+        improvement_tips:
+          activeTranslation.improvement_tips?.length > 0
+            ? activeTranslation.improvement_tips
+            : tutorial.improvement_tips,
+      }
+    : tutorial;
+
+  const displaySourceItemName =
+    activeTranslation?.source_item_name || analysisResult.object_name;
+
+  const ui = activeTranslation?.ui_labels
+    ? { ...DEFAULT_UI_LABELS, ...activeTranslation.ui_labels }
+    : DEFAULT_UI_LABELS;
+
+  const activeLanguage =
+    TUTORIAL_LANGUAGES.find((l) => l.code === selectedLangCode) || TUTORIAL_LANGUAGES[0];
+
+  const steps = displayTutorial?.steps || [];
   const activeStep = steps[currentStepIdx] || null;
   const stepImageSrc = uploadedImagePreview || (!stepImgFailed ? searchedItemImage : null);
   const progressPercent =
@@ -244,18 +401,18 @@ export default function TutorialPage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-bold text-emerald-800 shadow-sm hover:bg-emerald-50"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to 5 Suggestions
+              {ui.back_to_suggestions}
             </Link>
             <Link
               to="/dashboard"
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100"
             >
-              Dashboard
+              {ui.dashboard}
             </Link>
           </div>
 
           <span className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
-            Source Item: {analysisResult.object_name}
+            {ui.source_item}: {displaySourceItemName}
           </span>
         </div>
 
@@ -282,19 +439,19 @@ export default function TutorialPage() {
         {!loadingTutorial && !tutorialError && tutorial && (
           <div className="mt-6 space-y-6">
             {/* Safety First Banner (Always visible before starting) */}
-            {tutorial.is_hazardous ? (
+            {displayTutorial.is_hazardous ? (
               <div className="rounded-3xl border-2 border-red-300 bg-red-50 p-6 text-red-950 shadow-sm">
                 <div className="flex items-start gap-3.5">
                   <ShieldAlert className="mt-0.5 h-7 w-7 shrink-0 text-red-600" />
                   <div>
                     <h2 className="text-lg font-extrabold text-red-900">
-                      Safety Warning — Hazardous Material Detected
+                      {ui.safety_warning_title}
                     </h2>
                     <p className="mt-1 text-sm leading-relaxed">
-                      {tutorial.safety_warning}
+                      {displayTutorial.safety_warning}
                     </p>
                     <ul className="mt-3 list-disc space-y-1 pl-5 text-xs font-semibold">
-                      {tutorial.safety_precautions.map((p) => (
+                      {displayTutorial.safety_precautions.map((p) => (
                         <li key={p}>{p}</li>
                       ))}
                     </ul>
@@ -307,10 +464,10 @@ export default function TutorialPage() {
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                      Safety Precautions Before You Begin
+                      {ui.safety_precautions_title}
                     </p>
                     <ul className="mt-2 grid gap-1.5 text-xs text-emerald-900 sm:grid-cols-2">
-                      {tutorial.safety_precautions.map((p) => (
+                      {displayTutorial.safety_precautions.map((p) => (
                         <li key={p} className="flex items-start gap-1.5">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                           <span>{p}</span>
@@ -334,47 +491,47 @@ export default function TutorialPage() {
                       analysisResult?.object_name || '',
                       analysisResult?.material || ''
                     )}
-                    title={tutorial.project_name}
+                    title={displayTutorial.project_name}
                     className="h-60 w-full shadow-sm sm:h-64"
                   />
                 </div>
                 <div className="lg:col-span-7">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                     <Sparkles className="h-3.5 w-3.5" />
-                    DIY Project Overview
+                    {ui.diy_project_overview}
                   </span>
                   <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-950 sm:text-3xl">
-                    {tutorial.project_name}
+                    {displayTutorial.project_name}
                   </h1>
                   <p className="mt-3 text-sm leading-relaxed text-emerald-900/80 sm:text-base">
-                    {tutorial.overview}
+                    {displayTutorial.overview}
                   </p>
 
                   <div className="mt-5 grid grid-cols-3 gap-3">
                     <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
                       <p className="text-[11px] font-bold uppercase text-emerald-700">
-                        Difficulty
+                        {ui.difficulty_label}
                       </p>
                       <p className="mt-1 text-sm font-extrabold text-emerald-950">
-                        {tutorial.difficulty}
+                        {displayTutorial.difficulty}
                       </p>
                     </div>
                     <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
                       <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-emerald-700">
                         <IndianRupee className="h-3.5 w-3.5" />
-                        Est. Cost
+                        {ui.est_cost_label}
                       </p>
                       <p className="mt-1 text-sm font-extrabold text-emerald-950">
-                        {formatCostInRupees(tutorial.estimated_cost)}
+                        {formatCostInRupees(displayTutorial.estimated_cost)}
                       </p>
                     </div>
                     <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
                       <p className="flex items-center gap-1 text-[11px] font-bold uppercase text-emerald-700">
                         <Clock className="h-3.5 w-3.5" />
-                        Time
+                        {ui.time_label}
                       </p>
                       <p className="mt-1 text-sm font-extrabold text-emerald-950">
-                        {tutorial.completion_time}
+                        {displayTutorial.completion_time}
                       </p>
                     </div>
                   </div>
@@ -391,9 +548,68 @@ export default function TutorialPage() {
                       }`}
                     >
                       <Award className="h-4 w-4" />
-                      {completed ? 'Completed & Recorded in Impact' : 'Mark Project as Completed'}
+                      {completed ? ui.completed_recorded : ui.mark_completed}
                     </button>
+
+                    {/* 10 Indian Languages Selector */}
+                    <div ref={langMenuRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setLangMenuOpen((open) => !open)}
+                        disabled={translatingLang}
+                        aria-haspopup="listbox"
+                        aria-expanded={langMenuOpen}
+                        className="inline-flex items-center gap-2 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-sm font-bold text-emerald-900 shadow-sm transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-75"
+                      >
+                        {translatingLang ? (
+                          <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                        ) : (
+                          <Languages className="h-4 w-4 text-emerald-600" />
+                        )}
+                        <span>{activeLanguage.nativeLabel}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-emerald-700 transition-transform ${
+                            langMenuOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {langMenuOpen && (
+                        <ul
+                          role="listbox"
+                          aria-label="Select tutorial language"
+                          className="absolute left-0 top-full z-30 mt-2 flex max-h-80 w-60 flex-col overflow-y-auto rounded-2xl border border-emerald-200 bg-white p-1.5 shadow-xl"
+                        >
+                          {TUTORIAL_LANGUAGES.map((lang) => {
+                            const isSelected = lang.code === selectedLangCode;
+                            return (
+                              <li key={lang.code} role="option" aria-selected={isSelected}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectLanguage(lang)}
+                                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                                    isSelected
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'text-emerald-950 hover:bg-emerald-50'
+                                  }`}
+                                >
+                                  <span>{lang.nativeLabel}</span>
+                                  {isSelected && <Check className="h-4 w-4 shrink-0" />}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
                   </div>
+
+                  {translationError && (
+                    <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700">
+                      <AlertCircle className="h-4 w-4 shrink-0" />
+                      <span>{translationError}</span>
+                    </div>
+                  )}
 
                   {completionBanner && (
                     <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
@@ -412,10 +628,10 @@ export default function TutorialPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-extrabold text-emerald-950">
-                      Step-by-Step Instructions
+                      {ui.step_by_step_instructions}
                     </h2>
                     <p className="text-xs font-semibold text-emerald-700">
-                      Step {currentStepIdx + 1} of {steps.length}
+                      {ui.step_label} {currentStepIdx + 1} {ui.of_label} {steps.length}
                     </p>
                   </div>
 
@@ -460,17 +676,17 @@ export default function TutorialPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
                               <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                              {analysisResult.object_name}
+                              {displaySourceItemName}
                             </span>
                             <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                              Step {activeStep.step_number}
+                              {ui.step_label} {activeStep.step_number}
                             </span>
                           </div>
 
                           <div className="my-3 flex h-48 w-full items-center justify-center overflow-hidden rounded-2xl border border-emerald-100 bg-white p-2 shadow-sm">
                             <img
                               src={stepImageSrc}
-                              alt={`${analysisResult.object_name} — Step ${activeStep.step_number}`}
+                              alt={`${displaySourceItemName} — ${ui.step_label} ${activeStep.step_number}`}
                               onError={() => {
                                 if (!uploadedImagePreview) setStepImgFailed(true);
                               }}
@@ -479,9 +695,7 @@ export default function TutorialPage() {
                           </div>
 
                           <p className="rounded-xl border border-emerald-100 bg-white px-3.5 py-2.5 text-center text-xs font-medium leading-relaxed text-emerald-900">
-                            {uploadedImagePreview
-                              ? `Uploaded photo: ${analysisResult.object_name}`
-                              : analysisResult.object_name}
+                            {displaySourceItemName}
                           </p>
                         </div>
                       </div>
@@ -494,7 +708,7 @@ export default function TutorialPage() {
                     >
                       <div>
                         <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
-                          Step {activeStep.step_number}
+                          {ui.step_label} {activeStep.step_number}
                         </span>
                         <h3 className="mt-1 text-xl font-extrabold text-emerald-950">
                           {activeStep.title}
@@ -507,7 +721,7 @@ export default function TutorialPage() {
                           <div className="mt-4">
                             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                               <Wrench className="h-3.5 w-3.5 text-emerald-600" />
-                              Tools / Materials for This Step
+                              {ui.tools_for_step}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {activeStep.tools_needed.map((tool) => (
@@ -526,7 +740,7 @@ export default function TutorialPage() {
                           <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
                             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                             <span>
-                              <strong>Precaution:</strong> {activeStep.precaution}
+                              <strong>{ui.precaution_label}:</strong> {activeStep.precaution}
                             </span>
                           </div>
                         )}
@@ -541,7 +755,7 @@ export default function TutorialPage() {
                           className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <ArrowLeft className="h-4 w-4" />
-                          Previous Step
+                          {ui.previous_step}
                         </button>
 
                         {currentStepIdx < steps.length - 1 ? (
@@ -552,7 +766,7 @@ export default function TutorialPage() {
                             }
                             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
                           >
-                            Next Step
+                            {ui.next_step}
                             <ArrowRight className="h-4 w-4" />
                           </button>
                         ) : (
@@ -562,7 +776,7 @@ export default function TutorialPage() {
                             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
                           >
                             <CheckCircle2 className="h-4 w-4" />
-                            {completed ? 'Project Completed' : 'Finish & Mark Complete'}
+                            {completed ? ui.project_completed : ui.finish_mark_complete}
                           </button>
                         )}
                       </div>
@@ -571,14 +785,14 @@ export default function TutorialPage() {
                 )}
 
                 {/* Improvement Tips */}
-                {tutorial.improvement_tips?.length > 0 && (
+                {displayTutorial.improvement_tips?.length > 0 && (
                   <div className="mt-8 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
                     <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
                       <Lightbulb className="h-4 w-4 text-emerald-600" />
-                      Pro Tips to Upgrade Your Finished Project
+                      {ui.pro_tips_title}
                     </div>
                     <ul className="mt-2 space-y-1.5 text-xs text-emerald-900">
-                      {tutorial.improvement_tips.map((tip) => (
+                      {displayTutorial.improvement_tips.map((tip) => (
                         <li key={tip} className="flex items-start gap-2">
                           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                           <span>{tip}</span>
@@ -592,13 +806,13 @@ export default function TutorialPage() {
               {/* Required Materials (Right Side - Point by Point) */}
               <section className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-sm lg:col-span-4">
                 <h2 className="text-lg font-extrabold text-emerald-950">
-                  Required Materials
+                  {ui.required_materials}
                 </h2>
 
                 <ol className="mt-4 space-y-2.5">
-                  {tutorial.materials.map((mat, idx) => (
+                  {displayTutorial.materials.map((mat, idx) => (
                     <li
-                      key={mat.name}
+                      key={`${mat.name}-${idx}`}
                       className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/35 p-3"
                     >
                       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">
@@ -616,11 +830,11 @@ export default function TutorialPage() {
                                 : 'bg-white text-emerald-700'
                             }`}
                           >
-                            {mat.essential ? 'Essential' : 'Optional'}
+                            {mat.essential ? ui.essential_label : ui.optional_label}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-emerald-900/70">
-                          Qty: {mat.quantity} • Est. {formatCostInRupees(mat.estimated_price)}
+                          {ui.qty_label}: {mat.quantity} • {ui.est_label} {formatCostInRupees(mat.estimated_price)}
                         </p>
                       </div>
                     </li>
@@ -635,10 +849,10 @@ export default function TutorialPage() {
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-600">
                     <Youtube className="h-4 w-4" />
-                    Video Guides
+                    {ui.video_guides}
                   </div>
                   <h2 className="mt-1 text-xl font-extrabold text-emerald-950">
-                    Related YouTube DIY Tutorials
+                    {ui.related_youtube}
                   </h2>
                 </div>
                 {ytData?.fallback_search_url && (
@@ -648,7 +862,7 @@ export default function TutorialPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
                   >
-                    Open YouTube Search
+                    {ui.open_youtube_search}
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
@@ -700,7 +914,7 @@ export default function TutorialPage() {
                           className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
                         >
                           <Play className="h-3.5 w-3.5" />
-                          Play Tutorial
+                          {ui.play_tutorial}
                         </button>
                       </div>
                     </div>

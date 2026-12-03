@@ -21,6 +21,8 @@ from app.schemas import (
     ReuseIdea,
     TutorialRequest,
     TutorialResponse,
+    TutorialTranslateRequest,
+    TutorialTranslateResponse,
     WasteChatRequest,
     WasteChatResponse,
 )
@@ -815,3 +817,75 @@ Respond helpfully, concisely, and practically in 2–5 short sentences or clean 
         reply=reply_text,
         is_hazardous_reminder=is_hazardous,
     )
+
+
+def translate_tutorial_content(request: TutorialTranslateRequest) -> TutorialTranslateResponse:
+    """Translate the tutorial guidance and TutorialPage UI labels into the requested Indian language."""
+    tut = request.tutorial
+    payload_for_prompt = {
+        "source_item_name": request.source_item_name,
+        "project_name": tut.project_name,
+        "overview": tut.overview,
+        "difficulty_label": tut.difficulty,
+        "completion_time": tut.completion_time,
+        "safety_warning": tut.safety_warning,
+        "safety_precautions": tut.safety_precautions,
+        "materials": [m.model_dump() for m in tut.materials],
+        "steps": [s.model_dump() for s in tut.steps],
+        "improvement_tips": tut.improvement_tips,
+        "ui_labels": {
+            "back_to_suggestions": "Back to 5 Suggestions",
+            "dashboard": "Dashboard",
+            "source_item": "Source Item",
+            "safety_warning_title": "Safety Warning — Hazardous Material Detected",
+            "safety_precautions_title": "Safety Precautions Before You Begin",
+            "diy_project_overview": "DIY Project Overview",
+            "difficulty_label": "Difficulty",
+            "est_cost_label": "Est. Cost",
+            "time_label": "Time",
+            "mark_completed": "Mark Project as Completed",
+            "completed_recorded": "Completed & Recorded in Impact",
+            "step_by_step_instructions": "Step-by-Step Instructions",
+            "step_label": "Step",
+            "of_label": "of",
+            "tools_for_step": "Tools / Materials for This Step",
+            "precaution_label": "Precaution",
+            "previous_step": "Previous Step",
+            "next_step": "Next Step",
+            "finish_mark_complete": "Finish & Mark Complete",
+            "project_completed": "Project Completed",
+            "pro_tips_title": "Pro Tips to Upgrade Your Finished Project",
+            "required_materials": "Required Materials",
+            "essential_label": "Essential",
+            "optional_label": "Optional",
+            "qty_label": "Qty",
+            "est_label": "Est.",
+            "video_guides": "Video Guides",
+            "related_youtube": "Related YouTube DIY Tutorials",
+            "open_youtube_search": "Open YouTube Search",
+            "play_tutorial": "Play Tutorial",
+        },
+    }
+
+    prompt = f"""
+Translate ALL user-facing text in the following DIY tutorial JSON into natural, clear, accurate {request.target_language}.
+
+STRICT RULES:
+1. Translate into {request.target_language} script (native script, easy for everyday readers to follow).
+2. Keep exact structure, array lengths, step_number integers, essential booleans, visual_type strings, and Indian Rupee prices (₹ amounts) intact.
+3. Set "target_language" to "{request.target_language}".
+4. Do NOT leave English sentences untranslated inside project_name, overview, safety_precautions, materials, steps, improvement_tips, or ui_labels.
+
+JSON to translate:
+{json.dumps(payload_for_prompt, ensure_ascii=False)}
+"""
+
+    data = _call_gemini_json(
+        [prompt],
+        f"tutorial translation to {request.target_language}",
+        response_schema=TutorialTranslateResponse,
+        temperature=0.15,
+        timeout_ms=35000,
+    )
+    data["target_language"] = request.target_language
+    return TutorialTranslateResponse.model_validate(data)
