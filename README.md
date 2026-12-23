@@ -6,7 +6,7 @@ ReUseHub AI is a full-stack, AI-powered sustainability platform built with **Rea
 
 ## Key Features
 
-- **Modern Green & White Startup UI**: Fully responsive landing page, authentication flow, waste analysis dashboard, suggestion cards, and step-by-step DIY tutorial workspace.
+- **Modern Green & White Startup UI**: Fully responsive landing page, authentication flow, waste analysis dashboard, suggestion cards, and step-by-step DIY tutorial workspace!
 - **Dual Waste Input Workflows**:
   - **Option A — Upload an Image**: Drag-and-drop JPG/JPEG/PNG/WEBP preview, Gemini Vision object identification, mandatory condition checklist & description before full analysis.
   - **Option B — Describe Your Waste**: Mandatory product name and condition inputs for fast AI evaluation.
